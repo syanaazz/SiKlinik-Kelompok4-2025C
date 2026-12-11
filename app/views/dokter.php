@@ -1,14 +1,11 @@
-
 <?php if ($aksi === 'tambah' || $aksi === 'ubah'): ?>
-
-<!-- FORM TAMBAH / EDIT DOKTER -->
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h3 class="fw-bold">
             <?= $aksi === 'tambah' ? 'Tambah Dokter' : 'Edit Dokter' ?>
         </h3>
-        <p class="text-muted mb-0">Kelola informasi dokter klinik.</p>
+        <p class="text-muted mb-0">Kelola informasi dokter SiKlinik.</p>
     </div>
 
     <a href="index.php?page=dokter" class="btn btn-outline-secondary">
@@ -17,18 +14,15 @@
 </div>
 
 <?php if ($errors): ?>
-    <div class="alert alert-danger">
-        <ul class="mb-0">
-            <?php foreach ($errors as $error): ?>
-                <li><?= e($error) ?></li>
-            <?php endforeach; ?>
-        </ul>
-    </div>
+<div class="alert alert-danger">
+    <?php foreach ($errors as $error): ?>
+        <div><?= e($error) ?></div>
+    <?php endforeach; ?>
+</div>
 <?php endif; ?>
 
-<div class="card shadow-sm border-0 rounded-4">
+<div class="card border-0 shadow-sm">
     <div class="card-body p-4">
-
         <form method="POST"
               action="index.php?page=dokter&aksi=<?= e($aksi) ?>">
 
@@ -38,8 +32,7 @@
             <div class="mb-3">
                 <label class="form-label fw-semibold">ID Dokter</label>
                 <input type="text" name="id_dokter"
-                       class="form-control"
-                       maxlength="10"
+                       class="form-control" maxlength="10"
                        value="<?= e($data['id_dokter']) ?>"
                        <?= $aksi === 'ubah' ? 'readonly' : 'required' ?>>
             </div>
@@ -47,132 +40,125 @@
             <div class="mb-3">
                 <label class="form-label fw-semibold">Nama Dokter</label>
                 <input type="text" name="nama_dokter"
-                       class="form-control"
-                       maxlength="100"
-                       value="<?= e($data['nama_dokter']) ?>"
-                       required>
+                       class="form-control" maxlength="100"
+                       value="<?= e($data['nama_dokter']) ?>" required>
             </div>
 
             <div class="mb-4">
                 <label class="form-label fw-semibold">Spesialis</label>
                 <input type="text" name="spesialis"
-                       class="form-control"
-                       maxlength="50"
-                       value="<?= e($data['spesialis']) ?>"
-                       required>
+                       class="form-control" maxlength="50"
+                       value="<?= e($data['spesialis']) ?>" required>
             </div>
 
             <button type="submit" class="btn btn-primary">
-                <?= $aksi === 'tambah' ? 'Simpan Dokter' : 'Simpan Perubahan' ?>
+                Simpan Dokter
             </button>
 
             <a href="index.php?page=dokter"
                class="btn btn-outline-secondary">Batal</a>
         </form>
-
     </div>
 </div>
 
 <?php else: ?>
 
-<!-- DAFTAR DOKTER -->
-
 <style>
 .dokter-card {
-    border: none;
-    border-radius: 18px;
-    box-shadow: 0 8px 25px rgba(0,0,0,.05);
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.05);
 }
 
 .dokter-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
     margin-bottom: 28px;
 }
 
-.dokter-toolbar form {
-    row-gap: 18px !important;
-}
-
-.dokter-toolbar .form-control {
-    min-height: 46px;
+.dokter-toolbar .form-control,
+.dokter-toolbar .form-select {
+    min-height: 44px;
     border-radius: 11px;
 }
 
 .dokter-toolbar .btn {
-    min-height: 46px;
-    padding: 10px 18px;
+    min-height: 44px;
     border-radius: 11px;
+    padding: 9px 17px;
     white-space: nowrap;
 }
 
-.dokter-toolbar .toolbar-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    gap: 12px;
-}
-
 .dokter-table thead th {
-    background: #f5f7fa;
-    color: #64748b;
-    font-size: 13px;
-    padding: 16px;
-    border: none;
+    background: #f5f7fb;
+    color: #667085;
+    font-weight: 600;
+    padding: 15px;
     white-space: nowrap;
 }
 
 .dokter-table tbody td {
-    padding: 17px 15px;
+    padding: 16px 15px;
     vertical-align: middle;
 }
 
-.dokter-table tbody tr:hover {
-    background: #f8fafc;
-}
-
 .badge-spesialis {
-    display: inline-block;
     background: #e0f7fa;
-    color: #008b9a;
+    color: #087b8b;
     padding: 7px 12px;
-    border-radius: 7px;
-    font-size: 12px;
+    border-radius: 8px;
     font-weight: 600;
 }
 
-.badge-status {
-    display: inline-block;
-    background: #e5f7e9;
-    color: #24934a;
+.badge-aktif {
+    background: #dcfce7;
+    color: #166534;
     padding: 7px 12px;
-    border-radius: 7px;
-    font-size: 12px;
-    font-weight: 600;
+    border-radius: 8px;
 }
 
-.dokter-actions {
+.badge-belum {
+    background: #fff1f2;
+    color: #be123c;
+    padding: 7px 12px;
+    border-radius: 8px;
+}
+
+.badge-pasien {
+    background: #eaf2ff;
+    color: #2457a7;
+    padding: 7px 12px;
+    border-radius: 8px;
+}
+
+.dokter-toolbar .search-input {
+    flex: 1 1 270px;
+    min-width: 200px;
+}
+
+.dokter-toolbar .filter-select {
+    flex: 0 1 190px;
+    min-width: 150px;
+}
+
+.dokter-toolbar .toolbar-actions {
     display: flex;
-    justify-content: center;
-    gap: 7px;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
-@media (max-width: 768px) {
-    .dokter-toolbar .toolbar-buttons {
-        width: 100%;
-        justify-content: flex-start;
-    }
-
-    .dokter-toolbar .toolbar-buttons .btn {
-        flex: 1;
+@media(max-width: 768px) {
+    .dokter-toolbar .search-input,
+    .dokter-toolbar .filter-select {
+        flex: 1 1 100%;
     }
 }
 </style>
 
-<!-- JUDUL -->
-
 <div class="mb-4">
-    <h3 class="fw-bold mb-1">Dokter</h3>
+    <h2 class="fw-bold mb-1">Dokter</h2>
     <div class="text-muted small">
         Master &nbsp; • &nbsp; Dokter &nbsp; • &nbsp; Manage Dokter
     </div>
@@ -181,158 +167,158 @@
 <div class="card dokter-card">
     <div class="card-body p-4">
 
-        <!-- PENCARIAN DAN TOMBOL -->
+        <!-- PENCARIAN DAN FILTER -->
+        <form method="GET" class="dokter-toolbar">
+            <input type="hidden" name="page" value="dokter">
 
-        <div class="dokter-toolbar">
+            <div class="search-input">
+                <input type="text" name="cari"
+                       class="form-control"
+                       placeholder="Cari ID, nama, atau spesialis dokter..."
+                       value="<?= e($cari) ?>">
+            </div>
 
-            <form method="GET" class="row g-3 align-items-center">
+            <div class="filter-select">
+                <select name="spesialis" class="form-select">
+                    <option value="">Semua Spesialis</option>
 
-                <input type="hidden" name="page" value="dokter">
+                    <?php foreach ($opsiSpesialis as $op): ?>
+                        <option value="<?= e($op['spesialis']) ?>"
+                            <?= $spesialis === $op['spesialis'] ? 'selected' : '' ?>>
+                            <?= e($op['spesialis']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
 
-                <div class="col-lg-5 col-md-12">
-                    <input type="text"
-                           name="cari"
-                           class="form-control"
-                           placeholder="Cari ID, nama, atau spesialis dokter..."
-                           value="<?= e($cari) ?>">
-                </div>
+            <div class="toolbar-actions">
+                <button type="submit" class="btn btn-primary">
+                    Cari
+                </button>
 
-                <div class="col-lg-7 col-md-12">
-                    <div class="toolbar-buttons">
+                <a href="index.php?page=dokter"
+                   class="btn btn-outline-secondary">
+                    Reset
+                </a>
 
-                        <button type="submit" class="btn btn-primary">
-                            Cari
-                        </button>
+                <a href="index.php?page=dokter&aksi=tambah"
+                   class="btn btn-success">
+                    + Tambah Dokter
+                </a>
 
-                        <a href="index.php?page=dokter"
-                           class="btn btn-outline-secondary">
-                            Reset
-                        </a>
+                <button type="button"
+                        class="btn btn-outline-success" disabled>
+                    Import Data
+                </button>
 
-                        <a href="index.php?page=dokter&aksi=tambah"
-                           class="btn btn-success">
-                            + Tambah Dokter
-                        </a>
+                <button type="button"
+                        class="btn btn-outline-success" disabled>
+                    Export
+                </button>
+            </div>
+        </form>
 
-                        <button type="button"
-                                class="btn btn-outline-success"
-                                disabled>
-                            Import Data
-                        </button>
-
-                        <button type="button"
-                                class="btn btn-outline-success"
-                                disabled>
-                            Export
-                        </button>
-
-                    </div>
-                </div>
-
-            </form>
-
-        </div>
-
-        <!-- TABEL DATA DOKTER -->
-
+        <!-- TABEL DOKTER -->
         <div class="table-responsive">
-
-            <table class="table dokter-table align-middle">
-
+            <table class="table dokter-table table-hover align-middle">
                 <thead>
                     <tr>
                         <th>No.</th>
                         <th>ID Dokter</th>
                         <th>Nama Dokter</th>
                         <th>Spesialisasi</th>
+                        <th>Jumlah Pasien Unik</th>
                         <th>Status</th>
                         <th class="text-center">Aksi</th>
                     </tr>
                 </thead>
 
                 <tbody>
+                <?php if (!$rows): ?>
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-4">
+                            Data dokter tidak ditemukan.
+                        </td>
+                    </tr>
+                <?php else: ?>
 
-                    <?php if (!$rows): ?>
+                    <?php foreach ($rows as $i => $row): ?>
+                    <tr>
+                        <td><?= $i + 1 ?></td>
 
-                        <tr>
-                            <td colspan="6"
-                                class="text-center text-muted py-4">
-                                Data dokter tidak ditemukan.
-                            </td>
-                        </tr>
+                        <td class="fw-semibold">
+                            <?= e($row['id_dokter']) ?>
+                        </td>
 
-                    <?php else: ?>
+                        <td>
+                            <?= e($row['nama_dokter']) ?>
+                        </td>
 
-                        <?php foreach ($rows as $i => $row): ?>
+                        <td>
+                            <span class="badge-spesialis">
+                                <?= e($row['spesialis']) ?>
+                            </span>
+                        </td>
 
-                            <tr>
-                                <td><?= $i + 1 ?></td>
+                        <td>
+                            <span class="badge-pasien">
+                                <?= (int)$row['jumlah_pasien'] ?> pasien
+                            </span>
 
-                                <td class="fw-semibold">
-                                    <?= e($row['id_dokter']) ?>
-                                </td>
+                            <?php if ((int)$row['jumlah_pasien'] > 2): ?>
+                                <div class="small text-success mt-1">
+                                    Lebih dari 2 pasien
+                                </div>
+                            <?php endif; ?>
+                        </td>
 
-                                <td>
-                                    <?= e($row['nama_dokter']) ?>
-                                </td>
+                        <td>
+                            <?php if ((int)$row['jumlah_kunjungan'] === 0): ?>
+                                <span class="badge-belum">
+                                    Belum pernah menangani
+                                </span>
+                            <?php else: ?>
+                                <span class="badge-aktif">
+                                    Aktif
+                                </span>
+                            <?php endif; ?>
+                        </td>
 
-                                <td>
-                                    <span class="badge-spesialis">
-                                        <?= e($row['spesialis']) ?>
-                                    </span>
-                                </td>
+                        <td class="text-center">
+                            <a href="index.php?page=dokter&aksi=ubah&id=<?= urlencode($row['id_dokter']) ?>"
+                               class="btn btn-sm btn-success">
+                                Edit
+                            </a>
 
-                                <td>
-                                    <span class="badge-status">
-                                        Aktif
-                                    </span>
-                                </td>
+                            <form method="POST"
+                                  action="index.php?page=dokter"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Yakin ingin menghapus dokter ini?')">
 
-                                <td>
-                                    <div class="dokter-actions">
+                                <input type="hidden"
+                                       name="do" value="hapus">
 
-                                        <a href="index.php?page=dokter&aksi=ubah&id=<?= urlencode($row['id_dokter']) ?>"
-                                           class="btn btn-sm btn-success">
-                                            Edit
-                                        </a>
+                                <input type="hidden"
+                                       name="id_dokter"
+                                       value="<?= e($row['id_dokter']) ?>">
 
-                                        <form method="POST"
-                                              action="index.php?page=dokter"
-                                              onsubmit="return confirm('Yakin ingin menghapus dokter ini?')">
+                                <button type="submit"
+                                        class="btn btn-sm btn-danger">
+                                    Hapus
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
 
-                                            <input type="hidden"
-                                                   name="do"
-                                                   value="hapus">
-
-                                            <input type="hidden"
-                                                   name="id_dokter"
-                                                   value="<?= e($row['id_dokter']) ?>">
-
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-danger">
-                                                Hapus
-                                            </button>
-
-                                        </form>
-
-                                    </div>
-                                </td>
-                            </tr>
-
-                        <?php endforeach; ?>
-
-                    <?php endif; ?>
-
+                <?php endif; ?>
                 </tbody>
-
             </table>
-
         </div>
 
-        <!-- JUMLAH DATA -->
-
         <div class="text-muted small mt-3">
-            Jumlah dokter ditemukan: <?= count($rows) ?> data.
+            Jumlah dokter ditemukan: <?= $total ?> data.
         </div>
 
     </div>
