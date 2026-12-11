@@ -1,14 +1,13 @@
 <?php
 
-// Mengambil pilihan spesialis untuk dropdown filter
-function dokter_spesialis_semua(): array {
-    return db()->query(
-        "SELECT DISTINCT spesialis FROM dokter ORDER BY spesialis"
-    )->fetchAll();
-}
+// SOAL 4a, 4e, 4i
+// Mengambil daftar dokter dan menghitung pasien unik
+function dokter_daftar(
+    string $cari = '',
+    string $filter = '',
+    string $spesialis = ''
+): array {
 
-// Mengambil daftar dokter, jumlah pasien unik, dan jumlah kunjungan
-function dokter_daftar(string $cari = '', string $spesialis = ''): array {
     $sql = "SELECT
                 d.id_dokter,
                 d.nama_dokter,
@@ -30,6 +29,7 @@ function dokter_daftar(string $cari = '', string $spesialis = ''): array {
         "%$cari%"
     ];
 
+    // Filter spesialis
     if ($spesialis !== '') {
         $sql .= " AND d.spesialis = ?";
         $params[] = $spesialis;
@@ -38,8 +38,19 @@ function dokter_daftar(string $cari = '', string $spesialis = ''): array {
     $sql .= " GROUP BY
                 d.id_dokter,
                 d.nama_dokter,
-                d.spesialis
-              ORDER BY d.nama_dokter";
+                d.spesialis";
+
+    // SOAL 4e: Pasien lebih dari 2
+    if ($filter === 'pasien2') {
+        $sql .= " HAVING COUNT(DISTINCT k.id_pasien) > 2";
+    }
+
+    // SOAL 4i: Belum pernah menangani pasien
+    elseif ($filter === 'belum_aktif') {
+        $sql .= " HAVING COUNT(k.id_kunjungan) = 0";
+    }
+
+    $sql .= " ORDER BY d.nama_dokter";
 
     $st = db()->prepare($sql);
     $st->execute($params);
@@ -47,42 +58,52 @@ function dokter_daftar(string $cari = '', string $spesialis = ''): array {
     return $st->fetchAll();
 }
 
-// Menghitung total dokter sesuai filter
-function dokter_hitung(string $cari = '', string $spesialis = ''): int {
-    $sql = "SELECT COUNT(*) FROM dokter
-            WHERE (
-                id_dokter LIKE ?
-                OR nama_dokter LIKE ?
-                OR spesialis LIKE ?
-            )";
 
-    $params = ["%$cari%", "%$cari%", "%$cari%"];
+// Menghitung jumlah dokter
+function dokter_hitung(
+    string $cari = '',
+    string $filter = '',
+    string $spesialis = ''
+): int {
 
-    if ($spesialis !== '') {
-        $sql .= " AND spesialis = ?";
-        $params[] = $spesialis;
-    }
-
-    $st = db()->prepare($sql);
-    $st->execute($params);
-
-    return (int)$st->fetchColumn();
+    return count(
+        dokter_daftar($cari, $filter, $spesialis)
+    );
 }
 
-// Mencari satu dokter
+
+// Mengambil pilihan spesialis
+function dokter_spesialis_semua(): array {
+
+    $st = db()->query(
+        "SELECT DISTINCT spesialis
+         FROM dokter
+         ORDER BY spesialis"
+    );
+
+    return $st->fetchAll();
+}
+
+
+// Mencari dokter berdasarkan ID
 function dokter_cari(string $id): ?array {
+
     $st = db()->prepare(
         "SELECT * FROM dokter WHERE id_dokter = ?"
     );
+
     $st->execute([$id]);
 
     return $st->fetch() ?: null;
 }
 
+
 // Menambahkan dokter
 function dokter_tambah(array $d): void {
+
     $st = db()->prepare(
-        "INSERT INTO dokter (id_dokter, nama_dokter, spesialis)
+        "INSERT INTO dokter
+         (id_dokter, nama_dokter, spesialis)
          VALUES (?, ?, ?)"
     );
 
@@ -93,8 +114,10 @@ function dokter_tambah(array $d): void {
     ]);
 }
 
+
 // Mengubah dokter
 function dokter_ubah(array $d): void {
+
     $st = db()->prepare(
         "UPDATE dokter
          SET nama_dokter = ?, spesialis = ?
@@ -108,8 +131,10 @@ function dokter_ubah(array $d): void {
     ]);
 }
 
+
 // Menghapus dokter
 function dokter_hapus(string $id): void {
+
     $st = db()->prepare(
         "DELETE FROM dokter WHERE id_dokter = ?"
     );
