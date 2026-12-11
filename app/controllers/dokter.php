@@ -14,7 +14,10 @@ $data = [
     'spesialis' => ''
 ];
 
-// PROSES TAMBAH DAN UBAH
+// ======================================
+// PROSES TAMBAH DAN UBAH DOKTER
+// ======================================
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST'
     && ($_POST['do'] ?? '') === 'simpan') {
 
@@ -74,7 +77,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
     $aksi = $mode;
 }
 
-// PROSES HAPUS
+
+// ======================================
+// PROSES HAPUS DOKTER
+// ======================================
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST'
     && ($_POST['do'] ?? '') === 'hapus') {
 
@@ -82,9 +89,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
 
     try {
         dokter_hapus($id);
+
         flash_set('success', 'Data dokter berhasil dihapus.');
 
     } catch (PDOException $e) {
+
         if ((int)($e->errorInfo[1] ?? 0) === 1451) {
             flash_set(
                 'danger',
@@ -98,10 +107,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST'
     redirect('dokter');
 }
 
-// FORM TAMBAH / UBAH
+
+// ======================================
+// FORM TAMBAH DAN UBAH
+// ======================================
+
 if ($aksi === 'tambah' || $aksi === 'ubah') {
 
     if ($aksi === 'ubah' && $_SERVER['REQUEST_METHOD'] !== 'POST') {
+
         $info = dokter_cari(trim($_GET['id'] ?? ''));
 
         if (!$info) {
@@ -115,17 +129,50 @@ if ($aksi === 'tambah' || $aksi === 'ubah') {
     require __DIR__ . '/../views/header.php';
     require __DIR__ . '/../views/dokter.php';
     require __DIR__ . '/../views/footer.php';
+
     return;
 }
 
-// DAFTAR DOKTER + FILTER
+
+// ======================================
+// DAFTAR DOKTER DAN FILTER SOAL
+// ======================================
+
+// Pencarian dokter
 $cari = trim($_GET['cari'] ?? '');
+
+// Filter tab
+$filter = $_GET['filter'] ?? 'semua';
+
+// Filter spesialis
 $spesialis = trim($_GET['spesialis'] ?? '');
 
+
+// Memastikan filter valid
+$filterValid = [
+    'semua',
+    'pasien2',
+    'belum_aktif'
+];
+
+if (!in_array($filter, $filterValid, true)) {
+    $filter = 'semua';
+}
+
+
+// Mengambil pilihan spesialis
 $opsiSpesialis = dokter_spesialis_semua();
 
-$total = dokter_hitung($cari, $spesialis);
-$rows = dokter_daftar($cari, $spesialis);
+
+// Mengambil jumlah dan data dokter
+$total = dokter_hitung($cari, $filter, $spesialis);
+
+$rows = dokter_daftar($cari, $filter, $spesialis);
+
+
+// ======================================
+// MENAMPILKAN HALAMAN DOKTER
+// ======================================
 
 require __DIR__ . '/../views/header.php';
 require __DIR__ . '/../views/dokter.php';
