@@ -36,3 +36,27 @@ function redirect(string $page, string $extra = ''): void {
     header('Location: index.php?page=' . $page . $extra);
     exit;
 }
+function hari_indo(string $tgl): string {
+    $hariInggris = date('l', strtotime($tgl));
+    $map = [
+        'Sunday'    => 'Minggu',
+        'Monday'    => 'Senin',
+        'Tuesday'   => 'Selasa',
+        'Wednesday' => 'Rabu',
+        'Thursday'  => 'Kamis',
+        'Friday'    => 'Jumat',
+        'Saturday'  => 'Sabtu',
+    ];
+    return $map[$hariInggris] ?? $hariInggris;
+}
+
+function tgl_indo_panjang(string $tgl): string {
+    $bulan = [
+        1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+        5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+        9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
+    ];
+
+    [$y, $m, $d] = explode('-', $tgl);
+    return (int)$d . ' ' . $bulan[(int)$m] . ' ' . $y;
+}
